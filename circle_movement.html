@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCS 2208 - Assignment #4: Circle Movement</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            width: 90%;
+            max-width: 900px;
+        }
+        
+        h1 {
+            color: #4dffea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        h2 {
+            color: #00ccff;
+            margin: 15px 0 10px;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            width: 90%;
+            max-width: 1000px;
+        }
+        
+        .canvas-container {
+            flex: 1;
+            min-width: 500px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        canvas {
+            display: block;
+            background: #0a0a15;
+            border-radius: 10px;
+            border: 2px solid #00ccff;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .instructions {
+            background: rgba(0, 50, 100, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #00ccff;
+        }
+        
+        .key-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .key {
+            background: rgba(0, 100, 200, 0.3);
+            padding: 15px;
+            text-align: center;
+            border-radius: 10px;
+            border: 2px solid #4dffea;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        
+        .key:hover {
+            background: rgba(0, 100, 200, 0.5);
+            transform: scale(1.05);
+        }
+        
+        .key:active {
+            background: rgba(0, 150, 255, 0.7);
+            transform: scale(0.95);
+        }
+        
+        .key-description {
+            font-size: 14px;
+            margin-top: 5px;
+            color: #aaddff;
+        }
+        
+        .circle-stats {
+            background: rgba(100, 0, 200, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid #aa00ff;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 5px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+        
+        .color-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .color-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #88aaff;
+            font-size: 14px;
+            padding: 15px;
+        }
+        
+        .slider-container {
+            margin: 15px 0;
+        }
+        
+        .slider-container label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaddff;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #333;
+            outline: none;
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .canvas-container, .controls {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CCS 2208 COMPUTER GRAPHICS</h1>
+        <h2>ASSIGNMENT #4: Draw a Circle and Move It in Different Directions</h2>
+        <p>Use keyboard controls to move the circle. All processing is done with HTML5 Canvas and JavaScript.</p>
+    </div>
+    
+    <div class="container">
+        <div class="canvas-container">
+            <h2>Animation Canvas</h2>
+            <canvas id="canvas" width="500" height="500"></canvas>
+        </div>
+        
+        <div class="controls">
+            <div class="instructions">
+                <h2>📋 Instructions</h2>
+                <p>• Use <strong>WASD keys</strong> or <strong>arrow keys</strong> to move the circle</p>
+                <p>• Click the <strong>control buttons</strong> below or press <strong>keys on your keyboard</strong></p>
+                <p>• Change circle color using color buttons</p>
+                <p>• Adjust speed and size with sliders</p>
+            </div>
+            
+            <h2>🎮 Controls</h2>
+            <div class="key-controls">
+                <div class="key" data-key="w">W / ↑<div class="key-description">Move Up</div></div>
+                <div class="key" data-key="a">A / ←<div class="key-description">Move Left</div></div>
+                <div class="key" data-key="s">S / ↓<div class="key-description">Move Down</div></div>
+                <div class="key" data-key="d">D / →<div class="key-description">Move Right</div></div>
+                <div class="key" data-key="r">R<div class="key-description">Reset Position</div></div>
+                <div class="key" data-key="c">C<div class="key-description">Change Color</div></div>
+            </div>
+            
+            <div class="slider-container">
+                <label for="speedSlider">Move Speed: <span id="speedValue">5</span></label>
+                <input type="range" id="speedSlider" min="1" max="20" value="5">
+            </div>
+            
+            <div class="slider-container">
+                <label for="sizeSlider">Circle Size: <span id="sizeValue">40</span></label>
+                <input type="range" id="sizeSlider" min="10" max="100" value="40">
+            </div>
+            
+            <h2>🎨 Color Palette</h2>
+            <div class="color-controls">
+                <button class="color-btn" style="background: #ff0000;" data-color="#ff0000">Red</button>
+                <button class="color-btn" style="background: #00ff00;" data-color="#00ff00">Green</button>
+                <button class="color-btn" style="background: #0000ff;" data-color="#0000ff">Blue</button>
+                <button class="color-btn" style="background: #ffff00;" data-color="#ffff00">Yellow</button>
+                <button class="color-btn" style="background: #ff00ff;" data-color="#ff00ff">Pink</button>
+                <button class="color-btn" style="background: #00ffff;" data-color="#00ffff">Cyan</button>
+                <button class="color-btn" style="background: #ffffff;" data-color="#ffffff" style="color: black;">White</button>
+            </div>
+            
+            <div class="circle-stats">
+                <h2>📊 Circle Statistics</h2>
+                <div class="stat-row">
+                    <span>Position X:</span>
+                    <span id="posX">250</span>
+                </div>
+                <div class="stat-row">
+                    <span>Position Y:</span>
+                    <span id="posY">250</span>
+                </div>
+                <div class="stat-row">
+                    <span>Color:</span>
+                    <span id="circleColor">Red</span>
+                </div>
+                <div class="stat-row">
+                    <span>Movement Count:</span>
+                    <span id="moveCount">0</span>
+                </div>
+                <div class="stat-row">
+                    <span>Current Direction:</span>
+                    <span id="direction">Center</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>CCS 2208 Computer Graphics Assignment | Circle Movement Simulation | HTML5 Canvas + JavaScript</p>
+        <p>Press <strong>ESC</strong> to clear movement history | Press <strong>Space</strong> to toggle trail</p>
+    </div>
+
+    <script>
+        // ========================
+        // JAVASCRIPT CODE STARTS HERE
+        // ========================
+        
+        // Get canvas and context
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Circle properties
+        let circle = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            radius: 40,
+            color: '#ff0000', // Red
+            colorName: 'Red'
+        };
+        
+        // Movement properties
+        let moveSpeed = 5;
+        let moveCount = 0;
+        let currentDirection = 'Center';
+        let trailEnabled = false;
+        let trailPoints = [];
+        const maxTrailLength = 50;
+        
+        // Color palette
+        const colors = [
+            { hex: '#ff0000', name: 'Red' },
+            { hex: '#00ff00', name: 'Green' },
+            { hex: '#0000ff', name: 'Blue' },
+            { hex: '#ffff00', name: 'Yellow' },
+            { hex: '#ff00ff', name: 'Pink' },
+            { hex: '#00ffff', name: 'Cyan' },
+            { hex: '#ffffff', name: 'White' },
+            { hex: '#ff8800', name: 'Orange' },
+            { hex: '#8800ff', name: 'Purple' },
+            { hex: '#00ff88', name: 'Turquoise' }
+        ];
+        let colorIndex = 0;
+        
+        // Update statistics display
+        function updateStats() {
+            document.getElementById('posX').textContent = Math.round(circle.x);
+            document.getElementById('posY').textContent = Math.round(circle.y);
+            document.getElementById('circleColor').textContent = circle.colorName;
+            document.getElementById('moveCount').textContent = moveCount;
+            document.getElementById('direction').textContent = currentDirection;
+            document.getElementById('speedValue').textContent = moveSpeed;
+            document.getElementById('sizeValue').textContent = circle.radius;
+        }
+        
+        // Draw the circle
+        function drawCircle() {
+            // Clear canvas with a slight transparency for trail effect
+            if (!trailEnabled) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            } else {
+                // Fade effect for trail
+                ctx.fillStyle = 'rgba(10, 10, 21, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw trail
+                for (let i = 0; i < trailPoints.length; i++) {
+                    const point = trailPoints[i];
+                    const alpha = i / trailPoints.length * 0.7;
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, circle.radius * 0.3, 0, Math.PI * 2);
+                    ctx.fillStyle = circle.color.replace(')', `, ${alpha})`).replace('rgb', 'rgba');
+                    ctx.fill();
+                }
+                
+                // Keep only recent trail points
+                if (trailPoints.length > maxTrailLength) {
+                    trailPoints.shift();
+                }
+            }
+            
+            // Add current position to trail
+            if (trailEnabled) {
+                trailPoints.push({ x: circle.x, y: circle.y });
+            }
+            
+            // Draw main circle with shadow
+            ctx.shadowColor = circle.color;
+            ctx.shadowBlur = 20;
+            
+            // Outer glow
+            ctx.beginPath();
+            ctx.arc(circle.x, circle.y, circle.radius + 10, 0, Math.PI * 2);
+            ctx.fillStyle = circle.color + '40'; // 40 = 25% opacity
+            ctx.fill();
+            
+            // Main circle
+            ctx.beginPath();
+            ctx.arc(circle.x, circle.y, circle.radius, 0, Math.PI * 2);
+            ctx.fillStyle = circle.color;
+            ctx.fill();
+            
+            // Inner highlight
+            ctx.beginPath();
+            ctx.arc(circle.x - circle.radius/4, circle.y - circle.radius/4, circle.radius/3, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff80'; // White with 50% opacity
+            ctx.fill();
+            
+            // Reset shadow
+            ctx.shadowBlur = 0;
+            
+            // Draw center point
+            ctx.beginPath();
+            ctx.arc(circle.x, circle.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            
+            // Draw coordinates
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '14px Arial';
+            ctx.fillText(`(${Math.round(circle.x)}, ${Math.round(circle.y)})`, circle.x - 30, circle.y - circle.radius - 10);
+        }
+        
+        // Move circle
+        function moveCircle(direction) {
+            const prevX = circle.x;
+            const prevY = circle.y;
+            
+            switch(direction) {
+                case 'up':
+                    circle.y -= moveSpeed;
+                    currentDirection = 'Up';
+                    break;
+                case 'down':
+                    circle.y += moveSpeed;
+                    currentDirection = 'Down';
+                    break;
+                case 'left':
+                    circle.x -= moveSpeed;
+                    currentDirection = 'Left';
+                    break;
+                case 'right':
+                    circle.x += moveSpeed;
+                    currentDirection = 'Right';
+                    break;
+            }
+            
+            // Boundary checking
+            if (circle.x < circle.radius) circle.x = circle.radius;
+            if (circle.x > canvas.width - circle.radius) circle.x = canvas.width - circle.radius;
+            if (circle.y < circle.radius) circle.y = circle.radius;
+            if (circle.y > canvas.height - circle.radius) circle.y = canvas.height - circle.radius;
+            
+            // Update move count only if actually moved
+            if (circle.x !== prevX || circle.y !== prevY) {
+                moveCount++;
+            }
+            
+            drawCircle();
+            updateStats();
+        }
+        
+        // Reset circle to center
+        function resetCircle() {
+            circle.x = canvas.width / 2;
+            circle.y = canvas.height / 2;
+            currentDirection = 'Center';
+            trailPoints = [];
+            drawCircle();
+            updateStats();
+        }
+        
+        // Change circle color
+        function changeColor() {
+            colorIndex = (colorIndex + 1) % colors.length;
+            circle.color = colors[colorIndex].hex;
+            circle.colorName = colors[colorIndex].name;
+            drawCircle();
+            updateStats();
+        }
+        
+        // Set specific color
+        function setColor(hex, name) {
+            circle.color = hex;
+            circle.colorName = name;
+            colorIndex = colors.findIndex(c => c.hex === hex);
+            drawCircle();
+            updateStats();
+        }
+        
+        // Initialize
+        function init() {
+            drawCircle();
+            updateStats();
+            
+            // Setup event listeners
+            
+            // Keyboard controls
+            document.addEventListener('keydown', (e) => {
+                switch(e.key.toLowerCase()) {
+                    case 'w':
+                    case 'arrowup':
+                        moveCircle('up');
+                        break;
+                    case 's':
+                    case 'arrowdown':
+                        moveCircle('down');
+                        break;
+                    case 'a':
+                    case 'arrowleft':
+                        moveCircle('left');
+                        break;
+                    case 'd':
+                    case 'arrowright':
+                        moveCircle('right');
+                        break;
+                    case 'r':
+                        resetCircle();
+                        break;
+                    case 'c':
+                        changeColor();
+                        break;
+                    case ' ':
+                        trailEnabled = !trailEnabled;
+                        if (!trailEnabled) trailPoints = [];
+                        drawCircle();
+                        break;
+                    case 'escape':
+                        trailPoints = [];
+                        drawCircle();
+                        break;
+                }
+            });
+            
+            // Control button clicks
+            document.querySelectorAll('.key').forEach(button => {
+                button.addEventListener('click', () => {
+                    const key = button.getAttribute('data-key');
+                    
+                    // Add click animation
+                    button.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        button.style.transform = '';
+                    }, 100);
+                    
+                    switch(key) {
+                        case 'w': moveCircle('up'); break;
+                        case 'a': moveCircle('left'); break;
+                        case 's': moveCircle('down'); break;
+                        case 'd': moveCircle('right'); break;
+                        case 'r': resetCircle(); break;
+                        case 'c': changeColor(); break;
+                    }
+                });
+            });
+            
+            // Color button clicks
+            document.querySelectorAll('.color-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const color = button.getAttribute('data-color');
+                    const colorName = button.textContent;
+                    setColor(color, colorName);
+                });
+            });
+            
+            // Speed slider
+            const speedSlider = document.getElementById('speedSlider');
+            speedSlider.addEventListener('input', (e) => {
+                moveSpeed = parseInt(e.target.value);
+                updateStats();
+            });
+            
+            // Size slider
+            const sizeSlider = document.getElementById('sizeSlider');
+            sizeSlider.addEventListener('input', (e) => {
+                circle.radius = parseInt(e.target.value);
+                
+                // Ensure circle stays within bounds
+                if (circle.x < circle.radius) circle.x = circle.radius;
+                if (circle.x > canvas.width - circle.radius) circle.x = canvas.width - circle.radius;
+                if (circle.y < circle.radius) circle.y = circle.radius;
+                if (circle.y > canvas.height - circle.radius) circle.y = canvas.height - circle.radius;
+                
+                drawCircle();
+                updateStats();
+            });
+            
+            // Touch controls for mobile
+            let touchStartX = 0;
+            let touchStartY = 0;
+            
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                touchStartX = touch.clientX;
+                touchStartY = touch.clientY;
+            });
+            
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const deltaX = touch.clientX - touchStartX;
+                const deltaY = touch.clientY - touchStartY;
+                
+                // Move circle based on touch movement
+                circle.x += deltaX;
+                circle.y += deltaY;
+                
+                // Boundary checking
+                if (circle.x < circle.radius) circle.x = circle.radius;
+                if (circle.x > canvas.width - circle.radius) circle.x = canvas.width - circle.radius;
+                if (circle.y < circle.radius) circle.y = circle.radius;
+                if (circle.y > canvas.height - circle.radius) circle.y = canvas.height - circle.radius;
+                
+                touchStartX = touch.clientX;
+                touchStartY = touch.clientY;
+                
+                moveCount++;
+                currentDirection = 'Touch';
+                drawCircle();
+                updateStats();
+            });
+            
+            // Canvas click to move circle to click position
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                
+                circle.x = (e.clientX - rect.left) * scaleX;
+                circle.y = (e.clientY - rect.top) * scaleY;
+                
+                // Boundary checking
+                if (circle.x < circle.radius) circle.x = circle.radius;
+                if (circle.x > canvas.width - circle.radius) circle.x = canvas.width - circle.radius;
+                if (circle.y < circle.radius) circle.y = circle.radius;
+                if (circle.y > canvas.height - circle.radius) circle.y = canvas.height - circle.radius;
+                
+                moveCount++;
+                currentDirection = 'Click';
+                drawCircle();
+                updateStats();
+            });
+        }
+        
+        // Start the program when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
